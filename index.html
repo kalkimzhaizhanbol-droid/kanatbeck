@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffb6c8" />
+  <title>Кешірші ❤️</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💖</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background floating hearts & celebration confetti canvas -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Soft glowing ambient orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <!-- Music toggle pill -->
+  <button id="musicToggle" class="music-btn" type="button" aria-label="Әуенді қосу немесе өшіру">
+    <span class="music-icon" id="musicIcon">🎵</span>
+    <span class="music-label" id="musicLabel">Әуен</span>
+  </button>
+
+  <main class="stage">
+    <!-- Question Card -->
+    <section id="questionCard" class="card" aria-live="polite">
+      <div class="mascot-wrap" id="mascotWrap">
+        <svg class="mascot" id="mascotSvg" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Cute floating mini heart -->
+          <path class="mini-heart" d="M108 22C108 17.5 114 15 117.5 18.5C121 15 127 17.5 127 22C127 27.5 117.5 33 117.5 33C117.5 33 108 27.5 108 22Z" fill="#ff4d79"/>
+          <!-- Soft shadow -->
+          <ellipse cx="70" cy="118" rx="38" ry="7" fill="rgba(180, 60, 95, 0.14)"/>
+          <!-- Heart body -->
+          <path class="heart-body" d="M70 110C70 110 20 80 20 46C20 28 34 16 50 16C59.5 16 66.5 21 70 27.5C73.5 21 80.5 16 90 16C106 16 120 28 120 46C120 80 70 110 70 110Z" fill="url(#heartGrad)" stroke="#ff7aa2" stroke-width="2.5"/>
+          <!-- Cheeks -->
+          <ellipse cx="44" cy="64" rx="7.5" ry="4.5" fill="#ff7597" opacity="0.55"/>
+          <ellipse cx="96" cy="64" rx="7.5" ry="4.5" fill="#ff7597" opacity="0.55"/>
+          <!-- Eyes (normal / pleading) -->
+          <g class="eyes-open">
+            <circle cx="52" cy="54" r="6.5" fill="#3a1927"/>
+            <circle cx="88" cy="54" r="6.5" fill="#3a1927"/>
+            <circle cx="50" cy="51.5" r="2.4" fill="#ffffff"/>
+            <circle cx="86" cy="51.5" r="2.4" fill="#ffffff"/>
+            <circle cx="54" cy="56.5" r="1.2" fill="#ffffff" opacity="0.8"/>
+            <circle cx="90" cy="56.5" r="1.2" fill="#ffffff" opacity="0.8"/>
+          </g>
+          <!-- Pleading eyebrows (hidden initially) -->
+          <g class="brows-sad">
+            <path d="M43 44 Q51 41 57 45" stroke="#5e283c" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M97 44 Q89 41 83 45" stroke="#5e283c" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <!-- Tear drops (appear on many dodges) -->
+          <g class="tears">
+            <path d="M46 62 C43 67 43 71 46 72 C49 71 49 67 46 62Z" fill="#7dd3fc"/>
+            <path d="M94 62 C91 67 91 71 94 72 C97 71 97 67 94 62Z" fill="#7dd3fc"/>
+          </g>
+          <!-- Mouths -->
+          <path class="mouth-smile" d="M62 67 Q70 74 78 67" stroke="#3a1927" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <path class="mouth-sad" d="M63 72 Q70 66 77 72" stroke="#3a1927" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <defs>
+            <linearGradient id="heartGrad" x1="70" y1="16" x2="70" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffd1dc"/>
+              <stop offset="100%" stop-color="#ff9ebb"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 class="title">Зейнеп мені кешірші</h1>
+      <p class="subtitle" id="subtitle">кешіресің ба?</p>
+      <p class="hint" id="hintText" aria-live="polite"></p>
+
+      <div class="btn-group" id="btnGroup">
+        <button id="yesBtn" class="btn btn-yes" type="button">Ия</button>
+        <button id="noBtn" class="btn btn-no" type="button">Жоқ</button>
+      </div>
+    </section>
+
+    <!-- Celebration Card (hidden until "Ия" is clicked) -->
+    <section id="celebrationCard" class="celebration hidden" aria-live="polite">
+      <div class="big-heart-wrap" aria-hidden="true">
+        <div class="heart-ring"></div>
+        <div class="big-heart">❤️</div>
+      </div>
+      <h2 class="thanks-title">Рахмет алтыным ❤️</h2>
+      <p class="thanks-sub">Енді ренжімеші, жаным ✨</p>
+      <button id="replayBtn" class="replay-btn" type="button">Қайта бастау</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

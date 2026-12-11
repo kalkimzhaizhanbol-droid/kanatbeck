@@ -20,12 +20,6 @@
   <div class="bg-orb orb-2" aria-hidden="true"></div>
   <div class="bg-orb orb-3" aria-hidden="true"></div>
 
-  <!-- Music toggle pill -->
-  <button id="musicToggle" class="music-btn" type="button" aria-label="Әуенді қосу немесе өшіру">
-    <span class="music-icon" id="musicIcon">🎵</span>
-    <span class="music-label" id="musicLabel">Әуен</span>
-  </button>
-
   <main class="stage">
     <!-- Question Card -->
     <section id="questionCard" class="card" aria-live="polite">
@@ -89,10 +83,10 @@
       </div>
       <h2 class="thanks-title">Рахмет алтыным ❤️</h2>
       <p class="thanks-sub">Енді ренжімеші, жаным ✨</p>
-      <button id="replayBtn" class="replay-btn" type="button">Қайта бастау</button>
     </section>
   </main>
 
+  <audio id="bgMusic" src="music.mp3" loop autoplay playsinline preload="auto"></audio>
   <script src="script.js"></script>
 </body>
 </html>

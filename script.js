@@ -6,13 +6,9 @@
   const celebrationCard = document.getElementById("celebrationCard");
   const yesBtn = document.getElementById("yesBtn");
   const noBtn = document.getElementById("noBtn");
-  const btnGroup = document.getElementById("btnGroup");
   const mascotSvg = document.getElementById("mascotSvg");
   const hintText = document.getElementById("hintText");
-  const replayBtn = document.getElementById("replayBtn");
-  const musicToggle = document.getElementById("musicToggle");
-  const musicIcon = document.getElementById("musicIcon");
-  const musicLabel = document.getElementById("musicLabel");
+  const bgMusic = document.getElementById("bgMusic");
 
   let dodgeCount = 0;
   let hasDodged = false;
@@ -210,112 +206,42 @@
     }
   });
 
-  // ---------------- Soft Romantic Piano (Web Audio API) ----------------
-  let audioCtx = null;
-  let musicEnabled = false;
-  let musicTimer = null;
-  let noteStep = 0;
+  // ---------------- Background Music (Autoplay + Loop) ----------------
+  let musicStarted = false;
 
-  // Romantic gentle arpeggio in F major / D minor feel
-  const melodyNotes = [
-    523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
-    440.00, 523.25, 659.25, 523.25, // A4 C5 E5 C5
-    349.23, 440.00, 523.25, 659.25, // F4 A4 C5 E5
-    392.00, 493.88, 587.33, 493.88  // G4 B4 D5 B4
-  ];
+  function ensureMusicPlaying() {
+    if (!bgMusic) return;
+    bgMusic.loop = true;
+    bgMusic.volume = 0.75;
 
-  function playSoftNote(freq, duration = 1.4, volume = 0.055) {
-    if (!audioCtx || !musicEnabled) return;
-    const now = audioCtx.currentTime;
-
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-
-    osc1.type = "triangle";
-    osc2.type = "sine";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1400, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + duration + 0.05);
-    osc2.stop(now + duration + 0.05);
-  }
-
-  function startMusic(forceEnable = true) {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      audioCtx = new AudioContext();
+    if (!bgMusic.paused) {
+      musicStarted = true;
+      return;
     }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    if (forceEnable) {
-      musicEnabled = true;
-    }
-    updateMusicUI();
 
-    if (!musicTimer && musicEnabled) {
-      playSoftNote(melodyNotes[noteStep % melodyNotes.length]);
-      noteStep += 1;
-      musicTimer = setInterval(() => {
-        if (!musicEnabled) return;
-        playSoftNote(melodyNotes[noteStep % melodyNotes.length]);
-        noteStep += 1;
-      }, 480);
+    const playPromise = bgMusic.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          musicStarted = true;
+        })
+        .catch(() => {
+          // Autoplay blocked until user interacts; first-gesture listeners below will start it
+        });
     }
   }
 
-  function stopMusic() {
-    musicEnabled = false;
-    updateMusicUI();
-  }
-
-  function updateMusicUI() {
-    if (musicEnabled) {
-      musicToggle.classList.add("playing");
-      musicIcon.textContent = "🎵";
-      musicLabel.textContent = "Әуен қосулы";
-    } else {
-      musicToggle.classList.remove("playing");
-      musicIcon.textContent = "🔇";
-      musicLabel.textContent = "Әуен өшірулі";
+  function handleFirstInteraction() {
+    if (!musicStarted) {
+      ensureMusicPlaying();
     }
   }
 
-  // Start soft music on first user interaction automatically (unless user explicitly muted)
-  let userMutedManually = false;
-  function tryAutoStartMusic() {
-    if (!userMutedManually && !musicEnabled) {
-      startMusic(true);
-    }
-  }
-
-  musicToggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (musicEnabled) {
-      userMutedManually = true;
-      stopMusic();
-    } else {
-      userMutedManually = false;
-      startMusic(true);
-    }
-  });
+  ensureMusicPlaying();
+  window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
+  window.addEventListener("touchstart", handleFirstInteraction, { passive: true });
+  window.addEventListener("click", handleFirstInteraction, { passive: true });
+  window.addEventListener("keydown", handleFirstInteraction, { passive: true });
 
   // ---------------- Button Dodging & Growth Logic ----------------
   function growYesButton() {
@@ -356,7 +282,7 @@
 
   function getSafeRandomPosition(btnWidth, btnHeight) {
     const margin = 18;
-    const topSafe = 68; // keep clear of music pill
+    const topSafe = 18;
     const maxX = Math.max(margin, width - btnWidth - margin);
     const maxY = Math.max(topSafe, height - btnHeight - margin);
     const yesRect = yesBtn.getBoundingClientRect();
@@ -390,7 +316,7 @@
     if (now - lastDodgeAt < 110) return;
     lastDodgeAt = now;
 
-    tryAutoStartMusic();
+    ensureMusicPlaying();
 
     const currentRect = noBtn.getBoundingClientRect();
     spawnDodgePuff(
@@ -447,20 +373,10 @@
   });
 
   // ---------------- Celebration Flow ("Ия") ----------------
-  let confettiLoop = null;
-
   yesBtn.addEventListener("click", () => {
     if (celebrated) return;
     celebrated = true;
-    tryAutoStartMusic();
-
-    // Play a sweet rising chord chime
-    if (musicEnabled) {
-      setTimeout(() => playSoftNote(523.25, 1.8, 0.07), 0);
-      setTimeout(() => playSoftNote(659.25, 1.8, 0.07), 90);
-      setTimeout(() => playSoftNote(783.99, 2.0, 0.07), 180);
-      setTimeout(() => playSoftNote(1046.5, 2.4, 0.08), 280);
-    }
+    ensureMusicPlaying();
 
     noBtn.classList.add("hidden");
     questionCard.classList.add("hidden");
@@ -470,7 +386,7 @@
     setTimeout(() => spawnCelebrationBurst(width * 0.25, height * 0.4, 38), 260);
     setTimeout(() => spawnCelebrationBurst(width * 0.75, height * 0.4, 38), 440);
 
-    confettiLoop = setInterval(() => {
+    setInterval(() => {
       if (!celebrated) return;
       spawnCelebrationBurst(
         width * (0.2 + Math.random() * 0.6),
@@ -479,33 +395,4 @@
       );
     }, 1800);
   });
-
-  replayBtn.addEventListener("click", () => {
-    celebrated = false;
-    dodgeCount = 0;
-    hasDodged = false;
-    if (confettiLoop) {
-      clearInterval(confettiLoop);
-      confettiLoop = null;
-    }
-
-    // Restore No button inside card
-    noBtn.classList.remove("hidden", "is-dodging");
-    noBtn.style.left = "";
-    noBtn.style.top = "";
-    noBtn.style.transform = "";
-    btnGroup.appendChild(noBtn);
-
-    // Reset Yes button & mascot & hints
-    yesBtn.style.fontSize = "";
-    yesBtn.style.padding = "";
-    hintText.textContent = "";
-    hintText.classList.remove("visible");
-    mascotSvg.classList.remove("is-pleading", "is-crying");
-
-    celebrationCard.classList.add("hidden");
-    questionCard.classList.remove("hidden");
-  });
-
-  updateMusicUI();
 })();
